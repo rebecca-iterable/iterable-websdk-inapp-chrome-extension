@@ -1,31 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "My Extension",
+  "name": "Iterable Web SDK In-App Demo",
   "version": "1.0",
-  "background":{
-    "service_worker": "background.js"
-  },
-  "permissions": [
-    "storage"
-  ],
-  
-"content_scripts": [
+  "content_scripts": [
     {
       "matches": ["*://*.amazon.com/*"],
-      "js": [
-        "dist/rakuten-bundle.js"       
-      ]
+      "js": ["dist/rakuten-bundle.js"]
     }
-],
+  ],
   "icons": {
     "32": "icons/32.png",
     "72": "icons/72.png",
     "128": "icons/128.png"
-  },
-"web_accessible_resources": [
-  {
-    "resources": ["dist/rakuten-bundle.js"],
-    "matches": ["*://www.amazon.com/*"]
   }
-]
 }
