@@ -1,7 +1,64 @@
 # iterable-websdk-inapp-chrome-extension
-Display in-app/in-browser messages using a Chrome Extension via the Iterable Web SDK.
+Display in-app/in-browser messages on any website using a Chrome Extension powered by the Iterable Web SDK.
 
 No code edits are needed to configure it. API key, email, package name and JWT are entered on the extension's **Options page** and stored in the browser (`chrome.storage.local`).
+
+**Contents**
+- [Demo guide for SAs / SCs](#demo-guide-for-sas--scs)
+- [Build and load the extension](#1-build-and-load-the-extension)
+- [Settings](#2-settings)
+- [Customer setup (own JWT endpoint)](#option-b-customer-setup-your-own-jwt-endpoint---recommended)
+- [View it in action](#3-view-it-in-action)
+
+---
+
+## Demo guide for SAs / SCs
+
+Use this to show a prospect or customer what Iterable web in-app messages look like on **their** site (or any site) without building anything on their side.
+
+### What you need
+- A project with a **JWT-enabled Web (JavaScript) API key**, and its **JWT secret**.
+- A test user in the project (an email you can send to).
+- The **package name** used for web in-app messages in that project.
+- Chrome, Node.js and npm.
+
+### One-time setup (about 5 minutes)
+1. Clone this repo, then run `npm install && npm run build`.
+2. In `manifest.json`, set `matches` to the site you want to demo on (e.g. `"*://*.customer.com/*"`; default is `*://*.amazon.com/*`).
+3. Open `chrome://extensions/`, turn on **Developer mode**, click **Load unpacked**, and select this folder.
+4. Open the extension's **Options** page and enter the API key, test user email, and package name.
+5. Choose **Paste a JWT (quick demo)** and paste a JWT generated for the test user's email (see [Option A](#option-a-demo-pasted-jwt---for-sas-showing-it-quickly)).
+6. Click **Save**.
+
+> After changing `manifest.json` or rebuilding, click the reload button on the extension in `chrome://extensions/`. After changing Options, just refresh the demo page.
+
+### Running the demo
+1. In Iterable, create (or reuse) a **web in-app message**. Pick the layout and position you want to show (center, top-right, etc.).
+2. Send it as a **test/proof** to the test user's email, or trigger it with a campaign targeting that user.
+3. Open the target site in Chrome and refresh. The in-app message appears over the page.
+4. Walk through the story: it is rendered by the Iterable Web SDK on the customer's own site, targeted to a known user, authenticated with a JWT.
+
+### Suggested talking points
+- The message is delivered via the **Iterable Web SDK**, so customers get the same behavior on their own site once they install the SDK.
+- The user is identified by email, and requests are authenticated with a **JWT**. The JWT secret stays server-side in a real implementation (see [Customer setup](#option-b-customer-setup-your-own-jwt-endpoint---recommended)).
+- The extension only injects the SDK into the page for the demo. Customers add the SDK to their own site instead, and the same in-app messages and campaigns apply.
+- Link handling, close button and offsets are configured in `content/rakuten.js` (`getInAppMessages(...)`) and can be tweaked to match a customer's design.
+
+### Troubleshooting
+| Symptom | Check |
+|---|---|
+| Nothing appears | Refresh the page. Open DevTools console. The extension logs a warning for missing settings and an error if the SDK or JWT request fails. |
+| Worked before, now stops | The pasted JWT probably expired. Generate and paste a new one in Options. |
+| Console says settings are missing | Open Options and fill in API key, email and package name, then Save. |
+| 401 / auth errors | JWT is for the wrong email, signed with the wrong secret, expired, or the API key isn't JWT-enabled. |
+| Message already seen | In-app messages that were already shown/consumed may not show again. Send a new test message. |
+| Extension not running on the site | The site doesn't match the `matches` pattern in `manifest.json`. Update it, rebuild/reload and refresh. |
+| Code changes have no effect | Run `npm run build` again and reload the extension. |
+
+### Before sharing with a customer
+Don't send them your API key or JWT. Point them to [Customer setup](#option-b-customer-setup-your-own-jwt-endpoint---recommended) so they use their own key and JWT endpoint.
+
+---
 
 ## 1. Build and load the extension
 1. In the `matches` array in `manifest.json`, enter the website URL where the in-app message should be displayed (default: `*://*.amazon.com/*`).
