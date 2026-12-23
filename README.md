@@ -80,9 +80,23 @@ Don't send them your API key or JWT. Point them to [Customer setup](#option-b-cu
 | JWT source | Either a pasted JWT (demo) or your own JWT endpoint (customer setup). See below. |
 
 ### Option A: Demo (pasted JWT) - for SAs showing it quickly
-1. Generate a JWT for the user's email, signed with the Iterable JWT secret (e.g. at [jwt.io](https://jwt.io), using the claims Iterable expects: `email` and an expiry).
+1. Generate a JWT for the user's email, signed with the Iterable JWT secret, at [jwt.io](https://jwt.io):
+   - **Decoded header** (leave as default):
+     ```json
+     { "alg": "HS256", "typ": "JWT" }
+     ```
+   - **Decoded payload**: use the current time (`date +%s` on Mac/Linux) for `iat`, and 24 hours later for `exp`. Example (issued Dec 23, 2026, 1:03 PM PST):
+     ```json
+     {
+       "email": "your-test-user@example.com",
+       "iat": 1798059827,
+       "exp": 1798146227
+     }
+     ```
+   - **Verify signature**: paste the Iterable JWT secret into the secret box. If you get an "invalid" error, uncheck **secret base64 encoded**.
+   - Copy the encoded token on the left.
 2. In Options, choose **Paste a JWT (quick demo)** and paste the token.
-3. Because the JWT expires, paste a fresh one if messages stop appearing.
+3. Because the JWT expires after 24 hours, generate a new one if messages stop appearing.
 
 ### Option B: Customer setup (your own JWT endpoint) - recommended
 The JWT secret must stay on your server and never go into the extension. Instead, host an endpoint that generates JWTs, and the extension calls it whenever the SDK needs a token (including refreshes).
