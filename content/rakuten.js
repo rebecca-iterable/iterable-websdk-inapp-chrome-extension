@@ -1,26 +1,47 @@
 import { initialize, getInAppMessages } from '@iterable/web-sdk';
 
-// Replace these placeholders before building. Do not commit real values.
-const API_KEY = '[api_key]';
-const DEMO_JWT = '[jwt_token]'; // Encoded JWT string (e.g. generated at jwt.io)
-const USER_EMAIL = '[email]';
-const PACKAGE_NAME = 'com.rebecca.webinapptest';
+// Settings are entered on the extension's Options page and stored in chrome.storage.local.
+const loadConfig = () =>
+  new Promise((resolve) => {
+    chrome.storage.local.get(['config'], ({ config }) => resolve(config));
+  });
+
+const fetchJWTFromEndpoint = (endpoint, email) =>
+  new Promise((resolve, reject) => {
+    chrome.runtime.sendMessage({ type: 'getJWT', endpoint, email }, (response) => {
+      if (chrome.runtime.lastError) return reject(new Error(chrome.runtime.lastError.message));
+      if (!response || response.error) return reject(new Error((response && response.error) || 'No response'));
+      resolve(response.token);
+    });
+  });
 
 (async () => {
   try {
+    const config = await loadConfig();
+    const missing = ['apiKey', 'email', 'packageName'].filter((k) => !config || !config[k]);
+    if (missing.length) {
+      console.warn(
+        `Iterable in-app demo: missing settings (${missing.join(', ')}). ` +
+          'Open the extension Options page to configure it.'
+      );
+      return;
+    }
+
     // Called by the SDK whenever it needs a JWT for the given email.
     const generateJWT = async ({ email }) => {
-      console.log('Using hardcoded demo token for email:', email);
-      return DEMO_JWT;
+      if (config.jwtMode === 'endpoint') {
+        return fetchJWTFromEndpoint(config.jwtEndpoint, email);
+      }
+      return config.jwt;
     };
 
-    const { setEmail } = initialize(API_KEY, generateJWT);
+    const { setEmail } = initialize(config.apiKey, generateJWT);
 
     const { request } = getInAppMessages(
       {
         count: 20,
         displayInterval: 1000,
-        packageName: PACKAGE_NAME,
+        packageName: config.packageName,
         onOpenScreenReaderMessage: 'In-app message loaded.',
         onOpenNodeToTakeFocus: 'input',
         rightOffset: '20px',
@@ -36,7 +57,7 @@ const PACKAGE_NAME = 'com.rebecca.webinapptest';
       { display: 'immediate' }
     );
 
-    await setEmail(USER_EMAIL);
+    await setEmail(config.email);
     await request();
     console.log('Successfully set email and requested messages.');
   } catch (error) {
