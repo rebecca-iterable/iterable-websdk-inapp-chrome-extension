@@ -41,6 +41,11 @@ function renderHtmlMessage(message, onDismiss) {
   iframe.addEventListener('load', () => {
     const doc = iframe.contentDocument;
     if (!doc) return;
+    // The frame is cropped to the message's height, which would cut off a card's drop shadow
+    // and leave a hard gray edge. The popup already frames each message, so drop it.
+    const style = doc.createElement('style');
+    style.textContent = 'body > * { box-shadow: none !important; }';
+    doc.head.appendChild(style);
     iframe.style.height = `${doc.documentElement.scrollHeight}px`;
     doc.addEventListener('click', (event) => {
       const anchor = event.target.closest && event.target.closest('a[href]');
@@ -95,7 +100,7 @@ function render(tabId, origin, messages) {
 
   messages.forEach((message) => {
     const wrapper = document.createElement('div');
-    wrapper.className = 'message';
+    wrapper.className = message.html ? 'message html-msg' : 'message';
 
     const dismiss = () => {
       const remaining = messages.filter((m) => m.messageId !== message.messageId);
