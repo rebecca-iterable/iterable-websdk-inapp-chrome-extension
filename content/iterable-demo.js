@@ -1,4 +1,4 @@
-import { initialize, getInAppMessages } from '@iterable/web-sdk';
+import { initialize, getInAppMessages, trackInAppConsume } from '@iterable/web-sdk';
 
 // Settings are entered on the extension's Options page and stored in chrome.storage.local.
 const loadConfig = () =>
@@ -86,6 +86,23 @@ const prepareMessagesForPopup = (messages = []) =>
     );
 
     await setEmail(config.email);
+
+    // The popup's Dismiss button asks us to consume a message, which removes it from the
+    // user's in-app queue in Iterable so it isn't returned again.
+    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+      if (message.type !== 'consumeMessage') return;
+      trackInAppConsume({
+        messageId: message.messageId,
+        deviceInfo: { appPackageName: config.packageName }
+      })
+        .then(() => sendResponse({ ok: true }))
+        .catch((error) => {
+          console.error('Could not consume in-app message:', error);
+          sendResponse({ error: error.message });
+        });
+      return true; // async response
+    });
+
     const response = await request();
 
     // Always update the popup's data so stale messages/badges from a previous mode are cleared.

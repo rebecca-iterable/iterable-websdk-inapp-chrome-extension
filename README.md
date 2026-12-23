@@ -91,7 +91,7 @@ Choose in **Options > Display mode**, save, then refresh the website.
   - One message is shown in a single column. Two or more are scaled down and shown side by side, so you can see several at once.
   - HTML messages are shown as designed (links open in a new tab, `iterable://dismiss` closes the message).
   - **JSON-only** messages (no HTML, e.g. a custom-payload message with `heading`, `message`, `btn`, `signuplink`/`website`, `backgroundColor`) are shown as a simple card built from those fields.
-  - Dismissing in the popup only hides the message locally. It does not mark it as read in Iterable, so it returns on the next page refresh. The popup also doesn't send open/click/close events back to Iterable.
+  - The **Dismiss** button consumes the message in Iterable, so it won't come back (send a new test message to show it again). A message's own `iterable://dismiss` link (e.g. "Maybe later") only hides it until the next page refresh. The popup doesn't send open/click/close events back to Iterable.
 - **On the page (overlay):** the Iterable Web SDK paints the message on top of the site. Only HTML in-app messages are shown (the SDK skips messages with empty HTML).
 
 ### Option A: Demo (pasted JWT)

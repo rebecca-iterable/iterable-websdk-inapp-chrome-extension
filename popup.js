@@ -113,14 +113,15 @@ function render(tabId, origin, messages) {
     const wrapper = document.createElement('div');
     wrapper.className = message.html ? 'message html-msg' : 'message';
 
-    const dismiss = () => {
+    // Hide locally; the message comes back on the next page refresh.
+    const hide = () => {
       const remaining = messages.filter((m) => m.messageId !== message.messageId);
       chrome.storage.session.set({ [`msgs:${tabId}`]: { origin, messages: remaining } });
       setBadge(tabId, remaining.length);
       render(tabId, origin, remaining);
     };
 
-    wrapper.appendChild(message.html ? renderHtmlMessage(message, dismiss, layout.zoom) : renderJsonMessage(message));
+    wrapper.appendChild(message.html ? renderHtmlMessage(message, hide, layout.zoom) : renderJsonMessage(message));
 
     const row = document.createElement('div');
     row.className = 'dismiss-row';
@@ -128,7 +129,19 @@ function render(tabId, origin, messages) {
     button.className = 'dismiss';
     button.type = 'button';
     button.textContent = 'Dismiss';
-    button.addEventListener('click', dismiss);
+    // Consume in Iterable (via the SDK in the page's content script), then hide.
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        const result = await chrome.tabs.sendMessage(tabId, { type: 'consumeMessage', messageId: message.messageId });
+        if (!result || !result.ok) throw new Error((result && result.error) || 'No response');
+        hide();
+      } catch (error) {
+        console.error('Dismiss failed:', error);
+        button.disabled = false;
+        button.textContent = "Couldn't dismiss. Refresh the page and try again.";
+      }
+    });
     row.appendChild(button);
     wrapper.appendChild(row);
 
