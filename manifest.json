@@ -23,7 +23,7 @@
   "content_scripts": [
     {
       "matches": ["*://iterable.com/*", "*://www.iterable.com/*"],
-      "js": ["dist/rakuten-bundle.js"]
+      "js": ["dist/iterable-demo-bundle.js"]
     }
   ],
   "icons": {

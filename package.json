@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "esbuild content/rakuten.js --bundle --outfile=dist/rakuten-bundle.js",
-    "watch": "esbuild content/rakuten.js --bundle --outfile=dist/rakuten-bundle.js --watch",
+    "build": "esbuild content/iterable-demo.js --bundle --outfile=dist/iterable-demo-bundle.js",
+    "watch": "esbuild content/iterable-demo.js --bundle --outfile=dist/iterable-demo-bundle.js --watch",
     "itbl:build": "npm run build",
     "itbl:watch": "npm run watch",
     "clean": "rimraf dist"

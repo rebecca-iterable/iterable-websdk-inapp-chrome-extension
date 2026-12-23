@@ -45,7 +45,7 @@ Use this to show a prospect or customer how Iterable in-app messages can be surf
 - The message is delivered via the **Iterable Web SDK**. On a customer's own site they install the SDK directly (no extension) and messages display on the page. The extension is for showing them in a browser-extension popup instead.
 - The popup supports both **HTML** messages and **JSON-only** messages, so the customer can control how data-driven offers (e.g. "15% cash back") look.
 - The user is identified by email, and requests are authenticated with a **JWT**. The JWT secret stays server-side in a real implementation (see [Customer setup](#option-b-customer-setup-your-own-jwt-endpoint---recommended)).
-- Link handling, close button and offsets are configured in `content/rakuten.js` (`getInAppMessages(...)`) and can be tweaked to match a customer's design.
+- Link handling, close button and offsets are configured in `content/iterable-demo.js` (`getInAppMessages(...)`) and can be tweaked to match a customer's design.
 
 ### Troubleshooting
 | Symptom | Check |
