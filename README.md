@@ -29,7 +29,7 @@ Use this to show a prospect or customer how Iterable in-app messages can be surf
 2. In `manifest.json`, set `matches` to the site you want to demo on (e.g. `"*://*.customer.com/*"`; default is `iterable.com` and `www.iterable.com`).
 3. Open `chrome://extensions/`, turn on **Developer mode**, click **Load unpacked**, and select this folder.
 4. Open the extension's **Options** page and enter the API key, test user email, and package name.
-5. Choose **Paste a JWT (quick demo)** and paste a JWT generated for the test user's email (see [Option A](#option-a-demo-pasted-jwt---for-sas-showing-it-quickly)).
+5. Choose **Paste a JWT (quick demo)** and paste a JWT generated for the test user's email (see [Option A](#option-a-demo-pasted-jwt)).
 6. Click **Save**.
 
 > After changing `manifest.json` or rebuilding, click the reload button on the extension in `chrome://extensions/`. After changing Options, just refresh the demo page.
@@ -94,7 +94,7 @@ Choose in **Options > Display mode**, save, then refresh the website.
   - Dismissing in the popup only hides the message locally. It does not mark it as read in Iterable, so it returns on the next page refresh. The popup also doesn't send open/click/close events back to Iterable.
 - **On the page (overlay):** the Iterable Web SDK paints the message on top of the site. Only HTML in-app messages are shown (the SDK skips messages with empty HTML).
 
-### Option A: Demo (pasted JWT) - for SAs showing it quickly
+### Option A: Demo (pasted JWT)
 1. Generate a JWT for the user's email, signed with the Iterable JWT secret, at [jwt.io](https://jwt.io):
    - **Decoded header** (leave as default):
      ```json
