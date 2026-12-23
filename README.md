@@ -88,6 +88,7 @@ Don't send them your API key or JWT. Point them to [Customer setup](#option-b-cu
 Choose in **Options > Display mode**, save, then refresh the website.
 
 - **Toolbar popup (default):** nothing is painted on the page. Instead, the extension icon shows a badge with the number of messages. Click the icon to see them in a popup, where each one has a **Dismiss** button.
+  - One message is shown in a single column. Two or more are scaled down and shown side by side, so you can see several at once.
   - HTML messages are shown as designed (links open in a new tab, `iterable://dismiss` closes the message).
   - **JSON-only** messages (no HTML, e.g. a custom-payload message with `heading`, `message`, `btn`, `signuplink`/`website`, `backgroundColor`) are shown as a simple card built from those fields.
   - Dismissing in the popup only hides the message locally. It does not mark it as read in Iterable, so it returns on the next page refresh. The popup also doesn't send open/click/close events back to Iterable.

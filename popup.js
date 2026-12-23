@@ -32,7 +32,7 @@ function setBadge(tabId, count) {
 
 // Renders an HTML in-app message in a script-less iframe. Clicks are handled here,
 // so links open in a new tab and iterable://dismiss closes the message.
-function renderHtmlMessage(message, onDismiss) {
+function renderHtmlMessage(message, onDismiss, zoom) {
   const iframe = document.createElement('iframe');
   // No allow-scripts: message HTML can't run scripts. allow-same-origin lets us size the frame
   // and handle clicks from this page.
@@ -44,7 +44,8 @@ function renderHtmlMessage(message, onDismiss) {
     // The frame is cropped to the message's height, which would cut off a card's drop shadow
     // and leave a hard gray edge. The popup already frames each message, so drop it.
     const style = doc.createElement('style');
-    style.textContent = 'body > * { box-shadow: none !important; }';
+    // zoom scales the whole message down so more of it fits in the popup.
+    style.textContent = `html { zoom: ${zoom}; } body > * { box-shadow: none !important; }`;
     doc.head.appendChild(style);
     iframe.style.height = `${doc.documentElement.scrollHeight}px`;
     doc.addEventListener('click', (event) => {
@@ -92,8 +93,18 @@ function renderJsonMessage(message) {
   return card;
 }
 
+// Layout: one message uses a single, slightly reduced column. Two or more are shown side by side
+// (scaled down) so most of them are visible at once without scrolling.
+const LAYOUTS = {
+  single: { cols: 1, width: 400, zoom: 0.9 },
+  multi: { cols: 2, width: 660, zoom: 0.75 }
+};
+
 function render(tabId, origin, messages) {
   container.textContent = '';
+  const layout = messages.length > 1 ? LAYOUTS.multi : LAYOUTS.single;
+  container.style.setProperty('--cols', layout.cols);
+  document.body.style.width = `${layout.width}px`;
   if (!messages.length) {
     return showEmpty('No messages for this page. Send a test in-app message to your user, then refresh the page.');
   }
@@ -109,7 +120,7 @@ function render(tabId, origin, messages) {
       render(tabId, origin, remaining);
     };
 
-    wrapper.appendChild(message.html ? renderHtmlMessage(message, dismiss) : renderJsonMessage(message));
+    wrapper.appendChild(message.html ? renderHtmlMessage(message, dismiss, layout.zoom) : renderJsonMessage(message));
 
     const row = document.createElement('div');
     row.className = 'dismiss-row';

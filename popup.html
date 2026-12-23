@@ -10,12 +10,13 @@
     header .title { font-size: 13px; font-weight: 700; }
     header .site { font-size: 11px; color: #777; margin-top: 2px; }
     #settings { font-size: 12px; color: #6c3bd1; background: none; border: none; cursor: pointer; padding: 4px; }
-    #messages { padding: 12px; }
-    .empty { text-align: center; color: #666; font-size: 13px; line-height: 1.5; padding: 28px 16px; }
-    .message { margin-bottom: 14px; background: #ffffff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    /* One column for a single message; two columns side by side for 2+ (width is set in popup.js). */
+    #messages { padding: 12px; display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: 12px; align-items: start; }
+    .empty { grid-column: 1 / -1; text-align: center; color: #666; font-size: 13px; line-height: 1.5; padding: 28px 16px; }
+    .message { background: #ffffff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
     .message iframe { display: block; width: 100%; border: 0; background: #ffffff; }
     /* HTML messages draw their own card, so don't wrap them in a white box. */
-    .message.html-msg { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; margin-bottom: 18px; }
+    .message.html-msg { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
     .message.html-msg iframe { background: transparent; }
     .message.html-msg .dismiss-row { padding: 2px 6px 0; }
     .message .dismiss-row { text-align: right; padding: 4px 8px 8px; }
