@@ -125,7 +125,7 @@ function render(tabId, origin, messages) {
   if (!config || !config.apiKey) {
     return showEmpty('Not configured yet. Click Settings to enter your API key, email, package name and JWT.');
   }
-  if (config.displayMode !== 'popup') {
+  if (config.displayMode === 'page') {
     return showEmpty('Display mode is set to "On the page", so messages appear on the website. Click Settings and choose "Toolbar popup" to see them here.');
   }
 

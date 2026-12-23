@@ -51,9 +51,9 @@ const prepareMessagesForPopup = (messages = []) =>
       return;
     }
 
-    // 'page' (default): the SDK paints messages on the page.
-    // 'popup': messages are fetched but not painted; they are shown in the toolbar popup.
-    const showInPopup = config.displayMode === 'popup';
+    // 'popup' (default): messages are fetched but not painted; they are shown in the toolbar popup.
+    // 'page': the SDK paints messages on the page as an overlay.
+    const showInPopup = config.displayMode !== 'page';
 
     // Called by the SDK whenever it needs a JWT for the given email.
     const generateJWT = async ({ email }) => {

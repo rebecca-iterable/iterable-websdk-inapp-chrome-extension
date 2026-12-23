@@ -1,5 +1,7 @@
 # iterable-websdk-inapp-chrome-extension
-Display in-app/in-browser messages on any website using a Chrome Extension powered by the Iterable Web SDK.
+A Chrome extension that shows Iterable in-app/in-browser messages **in the extension's toolbar popup**, like a cash-back or offer popup. Messages are fetched with the Iterable Web SDK for a known user, and the extension icon shows a badge when messages are available. Click the icon to see them.
+
+(Optionally, messages can also be shown as an overlay on the website. See [Display modes](#display-modes). A Chrome extension is **not** needed to show in-app messages on your own site: there you install the Web SDK directly. This extension exists to show them in the popup, and to demo on sites you don't control.)
 
 No code edits are needed to configure it. API key, email, package name and JWT are entered on the extension's **Options page** and stored in the browser (`chrome.storage.local`).
 
@@ -14,7 +16,7 @@ No code edits are needed to configure it. API key, email, package name and JWT a
 
 ## Demo guide for SAs / SCs
 
-Use this to show a prospect or customer what Iterable web in-app messages look like on **their** site (or any site) without building anything on their side.
+Use this to show a prospect or customer how Iterable in-app messages can be surfaced in a **browser extension popup** (and, optionally, on a website) for a known user, without building anything on their side.
 
 ### What you need
 - A project with a **JWT-enabled Web (JavaScript) API key**, and its **JWT secret**.
@@ -33,20 +35,22 @@ Use this to show a prospect or customer what Iterable web in-app messages look l
 > After changing `manifest.json` or rebuilding, click the reload button on the extension in `chrome://extensions/`. After changing Options, just refresh the demo page.
 
 ### Running the demo
-1. In Iterable, create (or reuse) a **web in-app message**. Pick the layout and position you want to show (center, top-right, etc.).
+1. In Iterable, create (or reuse) a **web in-app message**. It can be an HTML message, or a JSON-only message with fields like `heading`, `message` and `btn` (see [Display modes](#display-modes)).
 2. Send it as a **test/proof** to the test user's email, or trigger it with a campaign targeting that user.
-3. Open the target site in Chrome and refresh. The in-app message appears over the page.
-4. Walk through the story: it is rendered by the Iterable Web SDK on the customer's own site, targeted to a known user, authenticated with a JWT.
+3. Open the target site in Chrome and refresh. The extension icon gets a **badge** with the number of messages.
+4. Click the extension icon. The message(s) appear in the popup, where you can click through or **Dismiss** them.
+5. Walk through the story: the message is fetched via the Iterable Web SDK for a known user, authenticated with a JWT, and surfaced in the extension popup.
 
 ### Suggested talking points
-- The message is delivered via the **Iterable Web SDK**, so customers get the same behavior on their own site once they install the SDK.
+- The message is delivered via the **Iterable Web SDK**. On a customer's own site they install the SDK directly (no extension) and messages display on the page. The extension is for showing them in a browser-extension popup instead.
+- The popup supports both **HTML** messages and **JSON-only** messages, so the customer can control how data-driven offers (e.g. "15% cash back") look.
 - The user is identified by email, and requests are authenticated with a **JWT**. The JWT secret stays server-side in a real implementation (see [Customer setup](#option-b-customer-setup-your-own-jwt-endpoint---recommended)).
-- The extension only injects the SDK into the page for the demo. Customers add the SDK to their own site instead, and the same in-app messages and campaigns apply.
 - Link handling, close button and offsets are configured in `content/rakuten.js` (`getInAppMessages(...)`) and can be tweaked to match a customer's design.
 
 ### Troubleshooting
 | Symptom | Check |
 |---|---|
+| No badge / popup is empty | Make sure you're on a site that matches `manifest.json`, then refresh the page. The popup only shows messages for the current tab. Check that Display mode is **Toolbar popup**. |
 | Nothing appears | Refresh the page. Open DevTools console. The extension logs a warning for missing settings and an error if the SDK or JWT request fails. |
 | Worked before, now stops | The pasted JWT probably expired. Generate and paste a new one in Options. |
 | Console says settings are missing | Open Options and fill in API key, email and package name, then Save. |
@@ -77,17 +81,17 @@ Don't send them your API key or JWT. Point them to [Customer setup](#option-b-cu
 | Iterable Web (JavaScript) API key | The client-side Web API key. For JWT authentication, it must be a JWT-enabled key. |
 | User email | The Iterable user who will receive the in-app message. |
 | Package name | Must match the package name used for your web in-app messages. |
-| Display mode | **On the page** shows the message as an overlay on the website (the Web SDK paints it). **Toolbar popup** shows it when you click the extension icon (like a cash-back popup), with a badge on the icon when messages are available. See [Display modes](#display-modes). |
+| Display mode | **Toolbar popup** (default) shows messages when you click the extension icon (like a cash-back popup), with a badge on the icon when messages are available. **On the page** shows the message as an overlay on the website (the Web SDK paints it). See [Display modes](#display-modes). |
 | JWT source | Either a pasted JWT (demo) or your own JWT endpoint (customer setup). See below. |
 
 ### Display modes
 Choose in **Options > Display mode**, save, then refresh the website.
 
-- **On the page (overlay):** the Iterable Web SDK paints the message on top of the site. Only HTML in-app messages are shown (the SDK skips messages with empty HTML).
-- **Toolbar popup:** nothing is painted on the page. Instead, the extension icon shows a badge with the number of messages. Click the icon to see them in a popup, where each one has a **Dismiss** button.
+- **Toolbar popup (default):** nothing is painted on the page. Instead, the extension icon shows a badge with the number of messages. Click the icon to see them in a popup, where each one has a **Dismiss** button.
   - HTML messages are shown as designed (links open in a new tab, `iterable://dismiss` closes the message).
   - **JSON-only** messages (no HTML, e.g. a custom-payload message with `heading`, `message`, `btn`, `signuplink`/`website`, `backgroundColor`) are shown as a simple card built from those fields.
   - Dismissing in the popup only hides the message locally. It does not mark it as read in Iterable, so it returns on the next page refresh. The popup also doesn't send open/click/close events back to Iterable.
+- **On the page (overlay):** the Iterable Web SDK paints the message on top of the site. Only HTML in-app messages are shown (the SDK skips messages with empty HTML).
 
 ### Option A: Demo (pasted JWT) - for SAs showing it quickly
 1. Generate a JWT for the user's email, signed with the Iterable JWT secret, at [jwt.io](https://jwt.io):
