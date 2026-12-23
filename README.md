@@ -62,6 +62,30 @@ Use this to show a prospect or customer how Iterable in-app messages can be surf
 ### Before sharing with a customer
 Don't send them your API key or JWT. Point them to [Customer setup](#option-b-customer-setup-your-own-jwt-endpoint---recommended) so they use their own key and JWT endpoint.
 
+### Building this for production (what a customer needs to change)
+This repo is a **demo**. It's a good reference for the Iterable parts, but a customer who wants in-app messages in their own browser-extension popup needs to change the following before shipping it.
+
+**Reuse as-is (the Iterable parts)**
+- Fetch the user's messages with the Web SDK (`getInAppMessages`) using a Web API key and a JWT.
+- Render each message's HTML in a sandboxed iframe, and handle `iterable://dismiss` and link clicks (see `popup.js`).
+- Call `trackInAppConsume` when the user dismisses a message, so it leaves their queue.
+- Keep designing the message content in Iterable. The template HTML is what the user sees.
+
+**Change for production**
+
+| Area | In this demo | What a customer should do |
+|---|---|---|
+| JWT | Pasted into Options (expires, secret handled by hand) | Use their own JWT endpoint ([Option B](#option-b-customer-setup-your-own-jwt-endpoint---recommended)). The JWT secret never goes in the extension. |
+| API key | Typed into Options | Use their own JWT-enabled **Web** API key. Don't commit it or ship it in a shared file. |
+| User identity | Email typed into Options | Get the signed-in user from their own login (for example, a sign-in flow in the extension), then pass that email to `setEmail`. |
+| Where messages are fetched | A content script on the site(s) in `manifest.json` `matches`, so the page must be open and refreshed | Fetch from the extension itself (for example, when the popup opens) so no matching website is needed. This isn't built or tested in this demo. |
+| Events | Only `trackInAppConsume` (Dismiss) is sent | Also send open, click and close events (`trackInAppOpen`, `trackInAppClick`, `trackInAppClose`) so campaign reporting is accurate. |
+| Styling | Demo layout in `popup.html` / `popup.js` (width, side-by-side cards, Dismiss row) | Restyle to match their brand and extension UX. |
+| Permissions | `storage` plus optional host permissions | Request only the permissions they need (their JWT endpoint and `api.iterable.com`). |
+| Distribution | Loaded unpacked in Developer mode | Publish through the Chrome Web Store or deploy internally. |
+
+A customer who wants messages on their **own website** doesn't need an extension. They install the Web SDK on the site and it shows the message as an overlay.
+
 ---
 
 ## 1. Build and load the extension
