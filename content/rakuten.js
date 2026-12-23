@@ -15,6 +15,30 @@ const fetchJWTFromEndpoint = (endpoint, email) =>
     });
   });
 
+// Hand the messages to the background worker so the toolbar popup can show them.
+const sendMessagesToPopup = (messages) =>
+  new Promise((resolve, reject) => {
+    chrome.runtime.sendMessage({ type: 'setMessages', messages }, (response) => {
+      if (chrome.runtime.lastError) return reject(new Error(chrome.runtime.lastError.message));
+      if (response && response.error) return reject(new Error(response.error));
+      resolve();
+    });
+  });
+
+// Same rules the SDK applies before painting a message on the page, except that messages
+// without HTML are kept if they carry a JSON payload (so the popup can render them itself).
+// Sorted by priority, then creation time, like the SDK.
+const prepareMessagesForPopup = (messages = []) =>
+  messages
+    .filter((m) => !m.read && (m.trigger && m.trigger.type) !== 'never')
+    .filter((m) => (m.content && m.content.html) || m.customPayload || (m.content && m.content.payload))
+    .sort((a, b) => (a.priorityLevel - b.priorityLevel) || (a.createdAt - b.createdAt))
+    .map((m) => ({
+      messageId: m.messageId,
+      html: (m.content && m.content.html) || '',
+      payload: m.customPayload || (m.content && m.content.payload) || {}
+    }));
+
 (async () => {
   try {
     const config = await loadConfig();
@@ -26,6 +50,10 @@ const fetchJWTFromEndpoint = (endpoint, email) =>
       );
       return;
     }
+
+    // 'page' (default): the SDK paints messages on the page.
+    // 'popup': messages are fetched but not painted; they are shown in the toolbar popup.
+    const showInPopup = config.displayMode === 'popup';
 
     // Called by the SDK whenever it needs a JWT for the given email.
     const generateJWT = async ({ email }) => {
@@ -54,12 +82,23 @@ const fetchJWTFromEndpoint = (endpoint, email) =>
           topOffset: '20px'
         }
       },
-      { display: 'immediate' }
+      { display: showInPopup ? 'deferred' : 'immediate' }
     );
 
     await setEmail(config.email);
-    await request();
-    console.log('Successfully set email and requested messages.');
+    const response = await request();
+
+    // Always update the popup's data so stale messages/badges from a previous mode are cleared.
+    const popupMessages = showInPopup
+      ? prepareMessagesForPopup(response && response.data && response.data.inAppMessages)
+      : [];
+    await sendMessagesToPopup(popupMessages);
+
+    console.log(
+      showInPopup
+        ? `Successfully requested messages. ${popupMessages.length} available in the toolbar popup.`
+        : 'Successfully set email and requested messages.'
+    );
   } catch (error) {
     console.error('An error occurred during SDK setup:', error);
   }

@@ -1,0 +1,142 @@
+// Toolbar popup: shows the in-app messages the content script fetched for the active tab
+// (only when Display mode is "Toolbar popup" in Options).
+
+const container = document.getElementById('messages');
+const siteEl = document.getElementById('site');
+
+document.getElementById('settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
+
+function showEmpty(text) {
+  container.textContent = '';
+  const div = document.createElement('div');
+  div.className = 'empty';
+  div.textContent = text;
+  container.appendChild(div);
+}
+
+async function getActiveTabId() {
+  // ?tabId=<id> lets tests/automation point the popup at a specific tab.
+  const override = new URLSearchParams(location.search).get('tabId');
+  if (override) return Number(override);
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab && tab.id;
+}
+
+function openLink(url) {
+  if (/^https?:\/\//i.test(url)) chrome.tabs.create({ url });
+}
+
+function setBadge(tabId, count) {
+  chrome.action.setBadgeText({ tabId, text: count > 0 ? String(count) : '' });
+}
+
+// Renders an HTML in-app message in a script-less iframe. Clicks are handled here,
+// so links open in a new tab and iterable://dismiss closes the message.
+function renderHtmlMessage(message, onDismiss) {
+  const iframe = document.createElement('iframe');
+  // No allow-scripts: message HTML can't run scripts. allow-same-origin lets us size the frame
+  // and handle clicks from this page.
+  iframe.setAttribute('sandbox', 'allow-same-origin');
+  iframe.srcdoc = message.html;
+  iframe.addEventListener('load', () => {
+    const doc = iframe.contentDocument;
+    if (!doc) return;
+    iframe.style.height = `${doc.documentElement.scrollHeight}px`;
+    doc.addEventListener('click', (event) => {
+      const anchor = event.target.closest && event.target.closest('a[href]');
+      if (!anchor) return;
+      event.preventDefault();
+      const href = anchor.getAttribute('href') || '';
+      if (href.startsWith('iterable://dismiss')) return onDismiss();
+      openLink(href);
+    });
+  });
+  return iframe;
+}
+
+// Renders a JSON-only message (no HTML) as a simple card, using common payload fields:
+// heading, message, btn, signuplink / website, backgroundColor.
+function renderJsonMessage(message) {
+  const p = message.payload || {};
+  const card = document.createElement('div');
+  card.className = 'json-card';
+  const color = typeof p.backgroundColor === 'string' ? p.backgroundColor : '';
+  card.style.background = color && CSS.supports('color', color) ? color : '#6c3bd1';
+
+  if (p.heading) {
+    const h = document.createElement('h2');
+    h.textContent = p.heading;
+    card.appendChild(h);
+  }
+  if (p.message) {
+    const text = document.createElement('p');
+    text.textContent = p.message;
+    card.appendChild(text);
+  }
+  const url = p.signuplink || p.website;
+  if (p.btn && url) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.textContent = p.btn;
+    a.addEventListener('click', (event) => {
+      event.preventDefault();
+      openLink(url);
+    });
+    card.appendChild(a);
+  }
+  return card;
+}
+
+function render(tabId, origin, messages) {
+  container.textContent = '';
+  if (!messages.length) {
+    return showEmpty('No messages for this page. Send a test in-app message to your user, then refresh the page.');
+  }
+
+  messages.forEach((message) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'message';
+
+    const dismiss = () => {
+      const remaining = messages.filter((m) => m.messageId !== message.messageId);
+      chrome.storage.session.set({ [`msgs:${tabId}`]: { origin, messages: remaining } });
+      setBadge(tabId, remaining.length);
+      render(tabId, origin, remaining);
+    };
+
+    wrapper.appendChild(message.html ? renderHtmlMessage(message, dismiss) : renderJsonMessage(message));
+
+    const row = document.createElement('div');
+    row.className = 'dismiss-row';
+    const button = document.createElement('button');
+    button.className = 'dismiss';
+    button.type = 'button';
+    button.textContent = 'Dismiss';
+    button.addEventListener('click', dismiss);
+    row.appendChild(button);
+    wrapper.appendChild(row);
+
+    container.appendChild(wrapper);
+  });
+}
+
+(async () => {
+  const { config } = await chrome.storage.local.get(['config']);
+  if (!config || !config.apiKey) {
+    return showEmpty('Not configured yet. Click Settings to enter your API key, email, package name and JWT.');
+  }
+  if (config.displayMode !== 'popup') {
+    return showEmpty('Display mode is set to "On the page", so messages appear on the website. Click Settings and choose "Toolbar popup" to see them here.');
+  }
+
+  const tabId = await getActiveTabId();
+  if (tabId === undefined) return showEmpty('Open a website that matches the extension, then click this icon.');
+
+  const key = `msgs:${tabId}`;
+  const stored = (await chrome.storage.session.get([key]))[key];
+  if (!stored) {
+    return showEmpty('No messages for this page. Open a site that matches the extension, send a test in-app message to your user, then refresh the page.');
+  }
+  siteEl.textContent = new URL(stored.origin).hostname;
+  render(tabId, stored.origin, stored.messages);
+})();

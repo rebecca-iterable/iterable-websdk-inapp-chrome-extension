@@ -24,7 +24,7 @@ Use this to show a prospect or customer what Iterable web in-app messages look l
 
 ### One-time setup (about 5 minutes)
 1. Clone this repo, then run `npm install && npm run build`.
-2. In `manifest.json`, set `matches` to the site you want to demo on (e.g. `"*://*.customer.com/*"`; default is `*://*.amazon.com/*`).
+2. In `manifest.json`, set `matches` to the site you want to demo on (e.g. `"*://*.customer.com/*"`; default is `iterable.com` and `www.iterable.com`).
 3. Open `chrome://extensions/`, turn on **Developer mode**, click **Load unpacked**, and select this folder.
 4. Open the extension's **Options** page and enter the API key, test user email, and package name.
 5. Choose **Paste a JWT (quick demo)** and paste a JWT generated for the test user's email (see [Option A](#option-a-demo-pasted-jwt---for-sas-showing-it-quickly)).
@@ -61,7 +61,7 @@ Don't send them your API key or JWT. Point them to [Customer setup](#option-b-cu
 ---
 
 ## 1. Build and load the extension
-1. In the `matches` array in `manifest.json`, enter the website URL where the in-app message should be displayed (default: `*://*.amazon.com/*`).
+1. In the `matches` array in `manifest.json`, enter the website URL where the in-app message should be displayed (default: `*://iterable.com/*` and `*://www.iterable.com/*`). After changing it, reload the extension in `chrome://extensions/`.
 2. Install dependencies and build the content script bundle (`dist/` is gitignored, so this is required after every fresh clone or code change):
    ```
    npm install
@@ -77,7 +77,17 @@ Don't send them your API key or JWT. Point them to [Customer setup](#option-b-cu
 | Iterable Web (JavaScript) API key | The client-side Web API key. For JWT authentication, it must be a JWT-enabled key. |
 | User email | The Iterable user who will receive the in-app message. |
 | Package name | Must match the package name used for your web in-app messages. |
+| Display mode | **On the page** shows the message as an overlay on the website (the Web SDK paints it). **Toolbar popup** shows it when you click the extension icon (like a cash-back popup), with a badge on the icon when messages are available. See [Display modes](#display-modes). |
 | JWT source | Either a pasted JWT (demo) or your own JWT endpoint (customer setup). See below. |
+
+### Display modes
+Choose in **Options > Display mode**, save, then refresh the website.
+
+- **On the page (overlay):** the Iterable Web SDK paints the message on top of the site. Only HTML in-app messages are shown (the SDK skips messages with empty HTML).
+- **Toolbar popup:** nothing is painted on the page. Instead, the extension icon shows a badge with the number of messages. Click the icon to see them in a popup, where each one has a **Dismiss** button.
+  - HTML messages are shown as designed (links open in a new tab, `iterable://dismiss` closes the message).
+  - **JSON-only** messages (no HTML, e.g. a custom-payload message with `heading`, `message`, `btn`, `signuplink`/`website`, `backgroundColor`) are shown as a simple card built from those fields.
+  - Dismissing in the popup only hides the message locally. It does not mark it as read in Iterable, so it returns on the next page refresh. The popup also doesn't send open/click/close events back to Iterable.
 
 ### Option A: Demo (pasted JWT) - for SAs showing it quickly
 1. Generate a JWT for the user's email, signed with the Iterable JWT secret, at [jwt.io](https://jwt.io):
@@ -116,7 +126,7 @@ Steps:
 
 ## 3. View it in action
 - Create a web in-app message in Iterable.
-- Go to a website matching the `matches` array (e.g. `https://www.amazon.com/`).
+- Go to a website matching the `matches` array (e.g. `https://www.iterable.com/`).
 - Send an in-app test message to the email address you configured.
 - Refresh the web page and you should see the in-app message.
 

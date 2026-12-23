@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 
-const FIELDS = ['apiKey', 'email', 'packageName', 'jwtMode', 'jwt', 'jwtEndpoint'];
+const FIELDS = ['apiKey', 'email', 'packageName', 'displayMode', 'jwtMode', 'jwt', 'jwtEndpoint'];
 
 function showStatus(message, isError) {
   const el = $('status');
