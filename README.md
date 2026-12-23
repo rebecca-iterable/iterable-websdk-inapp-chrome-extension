@@ -41,7 +41,7 @@ Your server signs the JWT with your Iterable JWT secret for that email (see Iter
 Steps:
 1. Build and host the endpoint (any language/host). For local testing, `http://localhost:<port>/generateJWT` works.
 2. In Options, choose **My JWT endpoint**, enter the URL, and click Save. Chrome will ask for permission to contact that server. Allow it.
-3. The endpoint must be reachable from the browser. Responses are fetched by the extension's service worker, so CORS headers aren't required.
+3. The endpoint must be reachable from the browser. Once you grant permission, the extension's service worker fetches the token directly, so the endpoint doesn't need CORS headers. (Local testing: `http://localhost:<port>/generateJWT` works the same way.)
 
 ## 3. View it in action
 - Create a web in-app message in Iterable.
