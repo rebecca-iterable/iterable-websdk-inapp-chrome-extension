@@ -22,7 +22,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://iterable.com/*", "*://www.iterable.com/*"],
+      "matches": ["*://fiterable.iterabledemo.com/*"],
       "js": ["dist/iterable-demo-bundle.js"]
     }
   ],

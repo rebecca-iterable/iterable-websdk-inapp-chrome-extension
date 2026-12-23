@@ -26,7 +26,7 @@ Use this to show a prospect or customer how Iterable in-app messages can be surf
 
 ### One-time setup (about 5 minutes)
 1. Clone this repo, then run `npm install && npm run build`.
-2. In `manifest.json`, set `matches` to the site you want to demo on (e.g. `"*://*.customer.com/*"`; default is `iterable.com` and `www.iterable.com`).
+2. In `manifest.json`, set `matches` to the site you want to demo on (e.g. `"*://*.customer.com/*"`; default is `fiterable.iterabledemo.com`).
 3. Open `chrome://extensions/`, turn on **Developer mode**, click **Load unpacked**, and select this folder.
 4. Open the extension's **Options** page and enter the API key, test user email, and package name.
 5. Choose **Paste a JWT (quick demo)** and paste a JWT generated for the test user's email (see [Option A](#option-a-demo-pasted-jwt)).
@@ -65,7 +65,7 @@ Don't send them your API key or JWT. Point them to [Customer setup](#option-b-cu
 ---
 
 ## 1. Build and load the extension
-1. In the `matches` array in `manifest.json`, enter the website URL where the in-app message should be displayed (default: `*://iterable.com/*` and `*://www.iterable.com/*`). After changing it, reload the extension in `chrome://extensions/`.
+1. In the `matches` array in `manifest.json`, enter the website URL where the in-app message should be displayed (default: `*://fiterable.iterabledemo.com/*`). After changing it, reload the extension in `chrome://extensions/`.
 2. Install dependencies and build the content script bundle (`dist/` is gitignored, so this is required after every fresh clone or code change):
    ```
    npm install
@@ -131,7 +131,7 @@ Steps:
 
 ## 3. View it in action
 - Create a web in-app message in Iterable.
-- Go to a website matching the `matches` array (e.g. `https://www.iterable.com/`).
+- Go to a website matching the `matches` array (e.g. `https://fiterable.iterabledemo.com/`).
 - Send an in-app test message to the email address you configured.
 - Refresh the web page and you should see the in-app message.
 
