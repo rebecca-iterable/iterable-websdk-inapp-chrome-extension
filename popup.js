@@ -32,7 +32,7 @@ function setBadge(tabId, count) {
 
 // Renders an HTML in-app message in a script-less iframe. Clicks are handled here,
 // so links open in a new tab and iterable://dismiss closes the message.
-function renderHtmlMessage(message, onDismiss, zoom) {
+function renderHtmlMessage(message, onDismiss, zoom, onReady) {
   const iframe = document.createElement('iframe');
   // No allow-scripts: message HTML can't run scripts. allow-same-origin lets us size the frame
   // and handle clicks from this page.
@@ -56,8 +56,30 @@ function renderHtmlMessage(message, onDismiss, zoom) {
       if (href.startsWith('iterable://dismiss')) return onDismiss();
       openLink(href);
     });
+    if (onReady) onReady();
   });
   return iframe;
+}
+
+// Side-by-side messages: make every HTML message the same height as the tallest one. The shorter
+// message's card is stretched (not just its frame), so it doesn't end early with empty space below.
+function equalizeHeights(iframes, zoom) {
+  const docs = iframes.filter((f) => f.contentDocument && f.contentDocument.body);
+  if (docs.length < 2) return;
+  const measure = (f) => f.contentDocument.documentElement.scrollHeight;
+  const target = Math.max(...docs.map(measure));
+  docs.forEach((f) => {
+    const card = f.contentDocument.body.firstElementChild;
+    if (card) {
+      // zoom makes the frame's pixels and the card's CSS pixels differ, so nudge until they match.
+      let minHeight = card.offsetHeight;
+      for (let i = 0; i < 3 && measure(f) < target; i++) {
+        minHeight += (target - measure(f)) / zoom;
+        card.style.minHeight = `${minHeight}px`;
+      }
+    }
+    f.style.height = `${target}px`;
+  });
 }
 
 // Renders a JSON-only message (no HTML) as a simple card, using common payload fields:
@@ -109,6 +131,14 @@ function render(tabId, origin, messages) {
     return showEmpty('No messages for this page. Send a test in-app message to your user, then refresh the page.');
   }
 
+  const frames = [];
+  let framesLoaded = 0;
+  const htmlCount = messages.filter((m) => m.html).length;
+  const onFrameReady = () => {
+    framesLoaded += 1;
+    if (framesLoaded === htmlCount && layout.cols > 1) equalizeHeights(frames, layout.zoom);
+  };
+
   messages.forEach((message) => {
     const wrapper = document.createElement('div');
     wrapper.className = message.html ? 'message html-msg' : 'message';
@@ -121,7 +151,13 @@ function render(tabId, origin, messages) {
       render(tabId, origin, remaining);
     };
 
-    wrapper.appendChild(message.html ? renderHtmlMessage(message, hide, layout.zoom) : renderJsonMessage(message));
+    if (message.html) {
+      const frame = renderHtmlMessage(message, hide, layout.zoom, onFrameReady);
+      frames.push(frame);
+      wrapper.appendChild(frame);
+    } else {
+      wrapper.appendChild(renderJsonMessage(message));
+    }
 
     const row = document.createElement('div');
     row.className = 'dismiss-row';
